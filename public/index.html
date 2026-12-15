@@ -28,8 +28,10 @@
                 <form id="form-lote">
                     <div class="row g-3">
                         <div class="col-md-3">
-                            <label for="codigo_lote" class="form-label">Código de Lote</label>
-                            <input type="text" class="form-control" id="codigo_lote" placeholder="LOTE-MANE-2026-010" required>
+                            <label for="linea_id" class="form-label">Línea de Producción</label>
+                            <select class="form-select" id="linea_id" required>
+                                <option value="">Cargando líneas...</option>
+                            </select>
                         </div>
                         <div class="col-md-4">
                             <label for="formula" class="form-label">Fórmula / Fragancia</label>
@@ -90,6 +92,31 @@
             }
             return `<span class="badge bg-info text-dark">🔍 ${estado}</span>`;
         }
+        // Consulta las líneas de producción desde PostgreSQL y llena el <select>
+            async function cargarLineas() {
+                const selectLinea = document.getElementById('linea_id');
+
+                try {
+                    const respuesta = await fetch('/api/lineas');
+                    const resultado = await respuesta.json();
+
+                    if (respuesta.ok && resultado.success) {
+                        selectLinea.innerHTML = '<option value="">Selecciona una línea...</option>';
+
+                        resultado.data.forEach(linea => {
+                            const opcion = document.createElement('option');
+                            opcion.value = linea.id;
+                            opcion.textContent = `${linea.id} - ${linea.nombre}`;
+                            selectLinea.appendChild(opcion);
+                        });
+                    } else {
+                        selectLinea.innerHTML = '<option value="">Error al cargar líneas</option>';
+                    }
+                } catch (error) {
+                    console.error('Error al obtener líneas de producción:', error);
+                    selectLinea.innerHTML = '<option value="">Sin conexión con el servidor</option>';
+                }
+            }
         // Consulta los lotes y dibuja cada fila con sus botones de control
         async function cargarLotes() {
             try {
@@ -185,9 +212,12 @@
                 console.error('Error al enviar formulario:', error);
                 mensajeEl.innerHTML = `<div class="alert alert-danger py-2 mb-0">Error de conexión con el servidor.</div>`;
             }
+
+            
         });
 
         // Dispara la carga inicial de lotes al abrir la página
+        cargarLineas()
         cargarLotes();
     </script>
 </body>
